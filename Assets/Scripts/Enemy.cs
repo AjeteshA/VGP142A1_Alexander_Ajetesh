@@ -11,6 +11,9 @@ public class Enemy : MonoBehaviour, IDamageable
     [SerializeField] private float attackRange = 2f;
     [SerializeField] private int attackDamage = 10;
     [SerializeField] private float attackCooldown = 1.5f;
+    [SerializeField] private EnemyHealthBar healthBar; 
+    [SerializeField] private int maxHealth = 20; 
+    private int currentHealth;
 
     Animator animator; 
 
@@ -26,21 +29,27 @@ public class Enemy : MonoBehaviour, IDamageable
         player = GameObject.FindWithTag("Player").transform;
         playerHealth = player.GetComponent<PlayerHealth>();
         animator = GetComponent<Animator>();
+        currentHealth = maxHealth; 
+        healthBar.SetHealth(1f);
     }
 
     private void Update()
+{
+    
+    if (player == null)
+        return;
+
+    cooldownTimer -= Time.deltaTime;
+
+    float distance = Vector3.Distance(transform.position, player.position);
+
+    if (distance <= attackRange && cooldownTimer <= 0f)
     {
-        cooldownTimer -= Time.deltaTime;
-
-        float distance = Vector3.Distance(transform.position, player.position);
-
-        // If player is close enough, attack
-        if (distance <= attackRange && cooldownTimer <= 0f)
-        {
-            AttackPlayer();
-            cooldownTimer = attackCooldown;
-        }
+        AttackPlayer();
+        cooldownTimer = attackCooldown;
     }
+}
+
 
     private void AttackPlayer()
     {
